@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/companies/[slug]"
 
 export default function CompanyPage({ params }: PageProps<"/companies/[slug]">) {
   return (
-    <Suspense fallback={<div className="container-page py-8"><div className="card h-64 animate-pulse" /></div>}>
+    <Suspense fallback={<div className="container-page py-8"><div className="card h-64 skeleton" /></div>}>
       <Company params={params} />
     </Suspense>
   );

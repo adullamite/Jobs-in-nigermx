@@ -1,0 +1,331 @@
+/*
+ * Interaction styles adapted from Uiverse.io (MIT licence) and restyled with the
+ * Jobs in NigerMx tokens. Credits:
+ *   .btn-swipe      – xantha01 (fresh-earwig-7)
+ *   .btn-bookmark   – vinodjangid07 (heavy-badger-29)
+ *   .check          – gharsh11032000 (young-baboon-42)
+ *   .segmented      – Yaya12085 (rude-mouse-79)
+ *   .choice-card    – escannord (purple-gecko-48)
+ *   .dropzone       – escannord (good-insect-28)
+ *   .dots           – adamgiebl (thin-lionfish-5)
+ * All are CSS only (no extra JavaScript) so they stay fast on low-end phones.
+ */
+
+@layer components {
+  /* ---------- Apply button: the arrow circle slides across on hover ---------- */
+  .btn-swipe {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 1rem 0 3.25rem;
+    border-radius: 999px;
+    background: var(--color-blue);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    transition: padding 0.35s ease, background-color 0.2s;
+    overflow: hidden;
+  }
+  .btn-swipe .btn-swipe-icon {
+    position: absolute;
+    left: 5px;
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-amber);
+    color: var(--color-navy);
+    transition: left 0.35s ease;
+  }
+  .btn-swipe:hover,
+  .btn-swipe:focus-visible {
+    padding: 0 3.25rem 0 1rem;
+    background: var(--color-blue-600);
+  }
+  .btn-swipe:hover .btn-swipe-icon,
+  .btn-swipe:focus-visible .btn-swipe-icon {
+    left: calc(100% - 47px);
+  }
+
+  /* ---------- Save button: the bookmark grows over the label on hover ---------- */
+  .btn-bookmark {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: #fff;
+    padding: 0 6px;
+    overflow: hidden;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: transform 0.3s, border-color 0.2s;
+  }
+  .btn-bookmark .btn-bookmark-icon {
+    display: flex;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--color-blue-50);
+    color: var(--color-blue);
+    transition: width 0.3s, background-color 0.3s;
+  }
+  .btn-bookmark .btn-bookmark-text {
+    flex: 1;
+    white-space: nowrap;
+    transition: transform 0.3s, opacity 0.2s, flex-basis 0.3s;
+  }
+  .btn-bookmark:hover .btn-bookmark-icon {
+    width: 100%;
+  }
+  .btn-bookmark:hover .btn-bookmark-text {
+    flex: 0 0 0;
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  .btn-bookmark:active {
+    transform: scale(0.97);
+  }
+  .btn-bookmark[aria-pressed="true"] .btn-bookmark-icon {
+    background: var(--color-amber);
+    color: var(--color-navy);
+  }
+
+  /* ---------- Checkbox: square that fills blue with an offset navy shadow ---------- */
+  .check {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    cursor: pointer;
+  }
+  .check input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .check .check-box {
+    position: relative;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--color-line-strong);
+    border-radius: 4px;
+    background: #fff;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .check .check-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0;
+    height: 0;
+    transition: all 0.25s ease;
+  }
+  .check input:checked + .check-box {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    box-shadow: 3px 3px 0 var(--color-navy);
+  }
+  .check input:checked + .check-box::after {
+    width: 0.32rem;
+    height: 0.62rem;
+    border: solid #fff;
+    border-width: 0 0.16rem 0.16rem 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  .check input:focus-visible + .check-box {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Segmented control (links or radios) ---------- */
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    border-radius: 10px;
+    background: #e7ebf1;
+    padding: 3px;
+    font-size: 0.875rem;
+  }
+  .segmented > a,
+  .segmented > label > span {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 0 0.85rem;
+    color: var(--color-muted);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+  }
+  .segmented > a[aria-current="true"],
+  .segmented > label > input:checked + span {
+    background: #fff;
+    color: var(--color-ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgb(15 27 45 / 0.12);
+  }
+  .segmented > label > input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .segmented > label > input:focus-visible + span {
+    outline: 3px solid var(--color-amber);
+  }
+
+  /* ---------- Choice cards (radio inputs as cards) ---------- */
+  .choice-card {
+    position: relative;
+    display: flex;
+    min-height: 52px;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-line-strong);
+    background: #fff;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .choice-card:hover {
+    border-color: var(--color-blue);
+  }
+  .choice-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .choice-card .choice-dot {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border-radius: 50%;
+    border: 2px solid var(--color-line-strong);
+    transition: border-color 0.15s;
+  }
+  .choice-card .choice-dot::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--color-blue);
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .choice-card:has(input:checked) {
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 1px var(--color-blue);
+    background: var(--color-blue-50);
+  }
+  .choice-card:has(input:checked) .choice-dot {
+    border-color: var(--color-blue);
+  }
+  .choice-card:has(input:checked) .choice-dot::before {
+    transform: scale(1);
+  }
+  .choice-card:has(input:focus-visible) {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+
+  /* ---------- File drop zone ---------- */
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 140px;
+    border: 2px dashed var(--color-line-strong);
+    border-radius: 14px;
+    background: #fff;
+    padding: 1rem;
+    text-align: center;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .dropzone:hover,
+  .dropzone[data-drag="true"] {
+    border-color: var(--color-blue);
+    background: var(--color-blue-50);
+  }
+  .dropzone:has(input:focus-visible) {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+  .dropzone[data-filled="true"] {
+    border-style: solid;
+    border-color: var(--color-success);
+    background: #f0faf4;
+    color: var(--color-ink);
+  }
+
+  /* ---------- Pulsing dots (button pending state) ---------- */
+  .dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .dots > i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+    animation: dots-pulse 1.2s infinite ease-in-out;
+  }
+  .dots > i:nth-child(2) { animation-delay: 0.15s; }
+  .dots > i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes dots-pulse {
+    0%, 100% { transform: scale(0.75); opacity: 0.45; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  /* ---------- Skeleton shimmer for loading cards ---------- */
+  .skeleton {
+    background: linear-gradient(90deg, #fff 0%, #eef2f7 40%, #fff 80%) #fff;
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+  }
+  @keyframes shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+  }
+
+  /* ---------- Job cards lift slightly on hover ---------- */
+  .card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-blue);
+    box-shadow: 0 10px 24px -12px rgb(15 42 68 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-swipe, .btn-swipe .btn-swipe-icon, .btn-bookmark, .btn-bookmark *, .check .check-box,
+  .choice-card, .choice-card *, .card-hover, .skeleton, .dots > i {
+    transition: none !important;
+    animation: none !important;
+  }
+  .card-hover:hover { transform: none; }
+}

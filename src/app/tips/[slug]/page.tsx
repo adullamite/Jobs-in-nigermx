@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/tips/[slug]">): P
 
 export default function TipPage({ params }: PageProps<"/tips/[slug]">) {
   return (
-    <Suspense fallback={<div className="container-page max-w-3xl py-12"><div className="card h-96 animate-pulse" /></div>}>
+    <Suspense fallback={<div className="container-page max-w-3xl py-12"><div className="card h-96 skeleton" /></div>}>
       <Article params={params} />
     </Suspense>
   );

@@ -12,7 +12,12 @@ export function SearchForm({ lgas, categories, defaults = {}, compact = false }:
   return (
     <form action="/jobs" method="get" role="search" className={`grid gap-2 ${compact ? "md:grid-cols-[2fr_1fr_1fr_auto]" : "md:grid-cols-[2fr_1fr_1fr_auto]"}`}>
       <label className="sr-only" htmlFor="q">Job title or skill</label>
-      <input id="q" name="q" defaultValue={defaults.q} placeholder="Job title or skill" className="field" />
+      <div className="relative">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+          <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+        </svg>
+        <input id="q" name="q" type="search" defaultValue={defaults.q} placeholder="Job title or skill" className="field pl-10" />
+      </div>
 
       <label className="sr-only" htmlFor="lga">LGA</label>
       <select id="lga" name="lga" defaultValue={defaults.lga ?? ""} className="field">

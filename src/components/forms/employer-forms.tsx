@@ -91,8 +91,9 @@ export function JobForm({
               ["email", "By email"],
               ["external_link", "On our own website"],
             ].map(([v, l]) => (
-              <label key={v} className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="radio" name="apply_method" value={v} checked={method === v} onChange={() => setMethod(v as typeof method)} className="h-5 w-5 accent-blue" />
+              <label key={v} className="choice-card text-sm">
+                <input type="radio" name="apply_method" value={v} checked={method === v} onChange={() => setMethod(v as typeof method)} />
+                <span className="choice-dot" aria-hidden="true" />
                 {l}
               </label>
             ))}

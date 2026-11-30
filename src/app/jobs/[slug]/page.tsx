@@ -38,7 +38,7 @@ function Paragraphs({ text }: { text: string }) {
 
 export default function JobPage({ params }: PageProps<"/jobs/[slug]">) {
   return (
-    <Suspense fallback={<div className="container-page py-8"><div className="card h-96 animate-pulse" aria-busy="true" /></div>}>
+    <Suspense fallback={<div className="container-page py-8"><div className="card h-96 skeleton" aria-busy="true" /></div>}>
       <JobView params={params} />
     </Suspense>
   );
@@ -187,7 +187,14 @@ function ApplyButton({ job }: { job: JobDetail }) {
       </a>
     );
   }
-  return <Link href={`/jobs/${job.slug}/apply`} className="btn btn-primary w-full">Apply now</Link>;
+  return (
+    <Link href={`/jobs/${job.slug}/apply`} className="btn-swipe">
+      Apply now
+      <span className="btn-swipe-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.17 11 10.8 5.64l1.42-1.42L20 12l-7.78 7.78-1.42-1.42L16.17 13H4v-2z" /></svg>
+      </span>
+    </Link>
+  );
 }
 
 /** "Applied" and Save state for the signed-in seeker. Streams in after the cached page. */
@@ -198,7 +205,14 @@ async function ViewerActions({ job }: { job: JobDetail }) {
       <input type="hidden" name="job_id" value={job.id} />
       <input type="hidden" name="slug" value={job.slug} />
       <input type="hidden" name="saved" value={saved ? "1" : "0"} />
-      <button className="btn btn-outline w-full" aria-pressed={saved}>{saved ? "Saved ★" : "Save job"}</button>
+      <button className="btn-bookmark" aria-pressed={saved}>
+        <span className="btn-bookmark-icon" aria-hidden="true">
+          <svg viewBox="0 0 384 512" height="15" fill="currentColor">
+            <path d="M0 48v439.7C0 501.1 10.9 512 24.3 512c5 0 9.9-1.5 14-4.4L192 400l153.7 107.6c4.1 2.9 9 4.4 14 4.4 13.4 0 24.3-10.9 24.3-24.3V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48z" />
+          </svg>
+        </span>
+        <span className="btn-bookmark-text">{saved ? "Saved" : "Save job"}</span>
+      </button>
     </form>
   );
   if (!profile) {

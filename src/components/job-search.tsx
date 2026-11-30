@@ -153,10 +153,10 @@ export async function JobSearch({
                 {total > 0 ? `Showing ${first}–${last} of ${total} jobs` : "No jobs match this search yet"}
               </p>
             </div>
-            <div className="flex gap-2 text-sm">
-              <Chip href={href({ sort: undefined })} active={f.sort !== "salary"}>Newest</Chip>
-              <Chip href={href({ sort: "salary" })} active={f.sort === "salary"}>Highest salary</Chip>
-            </div>
+            <nav className="segmented" aria-label="Sort">
+              <Link href={href({ sort: undefined })} aria-current={f.sort !== "salary" ? "true" : undefined}>Newest</Link>
+              <Link href={href({ sort: "salary" })} aria-current={f.sort === "salary" ? "true" : undefined}>Highest salary</Link>
+            </nav>
           </div>
 
           {jobs.length > 0 ? (
@@ -192,7 +192,7 @@ export function JobsSkeleton() {
     <>
       <div className="bg-navy py-5"><div className="container-page h-11" /></div>
       <div className="container-page grid gap-3 py-8" aria-busy="true" aria-label="Loading jobs">
-        {Array.from({ length: 5 }, (_, i) => <div key={i} className="card h-28 animate-pulse" />)}
+        {Array.from({ length: 5 }, (_, i) => <div key={i} className="card h-28 skeleton" />)}
       </div>
     </>
   );

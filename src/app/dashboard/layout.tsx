@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           <TabNav tabs={TABS} label="Your account" />
         </Suspense>
       <div className="pt-6">
-        <Suspense fallback={<div className="card h-64 animate-pulse" aria-busy="true" />}>
+        <Suspense fallback={<div className="card h-64 skeleton" aria-busy="true" />}>
           <Guard>{children}</Guard>
         </Suspense>
       </div>

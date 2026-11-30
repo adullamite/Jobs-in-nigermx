@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Apply", robots: { index: false } };
 export default function ApplyPage({ params }: PageProps<"/jobs/[slug]/apply">) {
   return (
     <div className="container-page max-w-2xl py-8">
-      <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+      <Suspense fallback={<div className="card h-96 skeleton" />}>
         <Apply params={params} />
       </Suspense>
     </div>

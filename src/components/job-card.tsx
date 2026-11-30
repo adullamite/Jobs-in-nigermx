@@ -10,7 +10,7 @@ export function JobCard({ job }: { job: JobListItem }) {
   const place = [job.town, job.lga?.name].filter(Boolean).join(", ");
 
   return (
-    <article className={`card relative flex gap-4 p-4 sm:p-5 ${job.is_featured ? "border-amber" : ""}`}>
+    <article className={`card card-hover relative flex gap-4 p-4 sm:p-5 ${job.is_featured ? "border-amber" : ""}`}>
       <CompanyAvatar name={company} logoPath={job.company?.logo_path} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 pr-0 sm:pr-20">

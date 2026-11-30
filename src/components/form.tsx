@@ -44,18 +44,18 @@ export function SubmitButton({
   className = "btn btn-primary",
   name,
   value,
-  pendingText = "Please wait…",
+  pendingText,
 }: {
   children: ReactNode;
   className?: string;
   name?: string;
   value?: string;
-  pendingText?: string;
+  pendingText?: ReactNode;
 }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" name={name} value={value} disabled={pending} className={`${className} disabled:opacity-60`}>
-      {pending ? pendingText : children}
+      {pending ? pendingText ?? <span className="dots" role="status" aria-label="Please wait"><i /><i /><i /></span> : children}
     </button>
   );
 }

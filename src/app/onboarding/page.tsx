@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Set up your profile", robots: { inde
 export default function OnboardingPage() {
   return (
     <div className="container-page max-w-2xl py-10">
-      <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+      <Suspense fallback={<div className="card h-96 skeleton" />}>
         <Onboarding />
       </Suspense>
     </div>

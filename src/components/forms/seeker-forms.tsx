@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Checkbox, FileField, SelectField, TextArea, TextField } from "@/components/fields";
+import { CheckMark, Checkbox, FileField, SelectField, TextArea, TextField } from "@/components/fields";
 import { applyToJob, deleteAccount, reportJob, saveAlerts, saveSeekerProfile } from "@/app/actions/seeker";
 
 type Opt = { value: number; label: string };
@@ -60,8 +60,8 @@ export function AlertsForm({ lgas, optIn, selected }: { lgas: Opt[]; optIn: bool
             <p className="mb-3 text-xs text-muted">Leave all unticked to get jobs from anywhere in Niger State.</p>
             <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
               {lgas.map((l) => (
-                <label key={l.value} className="flex min-h-11 items-center gap-2 text-sm">
-                  <input type="checkbox" name="lga_ids" value={l.value} defaultChecked={selected.includes(l.value)} className="h-5 w-5 accent-blue" />
+                <label key={l.value} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                  <CheckMark name="lga_ids" value={l.value} defaultChecked={selected.includes(l.value)} />
                   {l.label}
                 </label>
               ))}
@@ -122,12 +122,15 @@ export function ReportForm({ jobId }: { jobId: string }) {
             <input type="hidden" name="job_id" value={jobId} />
             <fieldset className="space-y-1">
               <legend className="mb-2 text-sm font-semibold">What&apos;s wrong?</legend>
-              {reasons.map((r) => (
-                <label key={r.value} className="flex min-h-11 items-center gap-3 text-sm">
-                  <input type="radio" name="reason" value={r.value} className="h-5 w-5 accent-blue" />
-                  {r.label}
-                </label>
-              ))}
+              <div className="grid gap-2">
+                {reasons.map((r) => (
+                  <label key={r.value} className="choice-card text-sm">
+                    <input type="radio" name="reason" value={r.value} />
+                    <span className="choice-dot" aria-hidden="true" />
+                    {r.label}
+                  </label>
+                ))}
+              </div>
               {state.errors?.reason && <p className="text-sm text-danger">{state.errors.reason}</p>}
             </fieldset>
             <TextArea name="details" label="Details" rows={3} state={state} />

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Report a job", robots: { index: fals
 export default function ReportPage({ params }: PageProps<"/jobs/[slug]/report">) {
   return (
     <div className="container-page max-w-xl py-8">
-      <Suspense fallback={<div className="card h-72 animate-pulse" />}>
+      <Suspense fallback={<div className="card h-72 skeleton" />}>
         <Report params={params} />
       </Suspense>
     </div>

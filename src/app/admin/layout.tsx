@@ -24,7 +24,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         </Suspense>
       </aside>
       <div className="min-w-0">
-        <Suspense fallback={<div className="card h-64 animate-pulse" aria-busy="true" />}>
+        <Suspense fallback={<div className="card h-64 skeleton" aria-busy="true" />}>
           <Guard>{children}</Guard>
         </Suspense>
       </div>

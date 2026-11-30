@@ -18,13 +18,13 @@ export function SignUpForm({ defaultRole }: { defaultRole: "seeker" | "employer"
                   { v: "seeker", t: "Find work", d: "Apply for jobs" },
                   { v: "employer", t: "Hire people", d: "Post jobs for my business" },
                 ].map((o) => (
-                  <label
-                    key={o.v}
-                    className="card cursor-pointer p-3 has-[:checked]:border-blue has-[:checked]:bg-blue-50 has-[:focus-visible]:outline has-[:focus-visible]:outline-amber"
-                  >
-                    <input type="radio" name="role" value={o.v} defaultChecked={defaultRole === o.v} className="sr-only" />
-                    <span className="block font-semibold">{o.t}</span>
-                    <span className="block text-xs text-muted">{o.d}</span>
+                  <label key={o.v} className="choice-card items-start">
+                    <input type="radio" name="role" value={o.v} defaultChecked={defaultRole === o.v} />
+                    <span className="choice-dot mt-0.5" aria-hidden="true" />
+                    <span>
+                      <span className="block font-semibold">{o.t}</span>
+                      <span className="block text-xs text-muted">{o.d}</span>
+                    </span>
                   </label>
                 ))}
               </div>

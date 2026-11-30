@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ActionState } from "@/lib/action-state";
 
@@ -102,12 +105,22 @@ export function SelectField({
   );
 }
 
+/** Checkbox styled after a Uiverse.io element (see uiverse.css). */
+export function CheckMark({ name, value, defaultChecked }: { name: string; value?: string | number; defaultChecked?: boolean }) {
+  return (
+    <span className="check mt-0.5">
+      <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} />
+      <span className="check-box" aria-hidden="true" />
+    </span>
+  );
+}
+
 export function Checkbox({ name, label, defaultChecked, state }: { name: string; label: ReactNode; defaultChecked?: boolean; state?: ActionState }) {
   const err = state?.errors?.[name];
   return (
     <div>
-      <label className="flex min-h-11 items-start gap-3 text-sm">
-        <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1 h-5 w-5 accent-blue" />
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+        <CheckMark name={name} defaultChecked={defaultChecked} />
         <span>{label}</span>
       </label>
       {err && <p className="text-sm text-danger">{err}</p>}
@@ -115,16 +128,60 @@ export function Checkbox({ name, label, defaultChecked, state }: { name: string;
   );
 }
 
+/** Drag-and-drop file picker. Still a normal file input, so it works in forms without extra code. */
 export function FileField({ accept, ...base }: Base & { accept: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<string | null>(null);
+  const [drag, setDrag] = useState(false);
+  const err = base.state?.errors?.[base.name];
   return (
     <Wrap {...base}>
-      <input
-        id={base.name}
-        name={base.name}
-        type="file"
-        accept={accept}
-        className="block w-full rounded-[10px] border border-dashed border-line-strong bg-white p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-semibold file:text-blue"
-      />
+      <label
+        className="dropzone"
+        data-drag={drag}
+        data-filled={Boolean(file)}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          if (input.current && e.dataTransfer.files.length) {
+            input.current.files = e.dataTransfer.files;
+            setFile(e.dataTransfer.files[0].name);
+          }
+        }}
+      >
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={file ? "text-success" : "text-blue"}>
+          {file ? (
+            <path d="M20 6 9 17l-5-5" />
+          ) : (
+            <>
+              <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-1 7.9" />
+              <path d="M12 12v8M9 15l3-3 3 3" />
+            </>
+          )}
+        </svg>
+        <span className="text-sm">
+          {file ? (
+            <><strong className="break-all">{file}</strong><br /><span className="text-muted">Tap to choose a different file</span></>
+          ) : (
+            <><strong className="text-blue">Tap to choose a file</strong> or drag it here</>
+          )}
+        </span>
+        <input
+          ref={input}
+          id={base.name}
+          name={base.name}
+          type="file"
+          accept={accept}
+          className="sr-only"
+          aria-invalid={err ? true : undefined}
+          onChange={(e) => setFile(e.target.files?.[0]?.name ?? null)}
+        />
+      </label>
     </Wrap>
   );
 }
