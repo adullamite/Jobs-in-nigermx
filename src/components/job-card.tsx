@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { JOB_TYPE_LABELS, formatSalary, initials, isNew, timeAgo } from "@/lib/format";
+import { JOB_TYPE_LABELS, formatSalary, isNew, timeAgo } from "@/lib/format";
 import type { JobListItem } from "@/lib/types";
+import { CompanyAvatar } from "./company-avatar";
 
 export function JobCard({ job }: { job: JobListItem }) {
   const salary = formatSalary(job.salary_min, job.salary_max, job.show_salary);
@@ -10,20 +11,16 @@ export function JobCard({ job }: { job: JobListItem }) {
 
   return (
     <article className={`card relative flex gap-4 p-4 sm:p-5 ${job.is_featured ? "border-amber" : ""}`}>
-      <div
-        aria-hidden="true"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 font-display font-bold text-blue"
-      >
-        {initials(company)}
-      </div>
+      <CompanyAvatar name={company} logoPath={job.company?.logo_path} />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 pr-0 sm:pr-20">
           <h3 className="text-base font-semibold sm:text-lg">
             <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 hover:text-blue">
               {job.title}
             </Link>
           </h3>
           {job.is_featured && <span className="chip bg-amber-50 text-navy">Featured</span>}
+          {job.is_government && <span className="chip bg-navy text-white">Government</span>}
           {isNew(job.published_at) && <span className="chip bg-blue-50 text-blue">New</span>}
         </div>
         <p className="mt-0.5 text-sm text-muted">
@@ -38,5 +35,15 @@ export function JobCard({ job }: { job: JobListItem }) {
       </div>
       <span className="absolute right-4 top-4 hidden text-xs text-muted sm:block">{timeAgo(job.published_at)}</span>
     </article>
+  );
+}
+
+export function JobList({ jobs }: { jobs: JobListItem[] }) {
+  return (
+    <div className="grid gap-3">
+      {jobs.map((job) => (
+        <JobCard key={job.id} job={job} />
+      ))}
+    </div>
   );
 }

@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { JobCard } from "@/components/job-card";
+import { SearchForm } from "@/components/search-form";
+import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from "@/lib/format";
+import { PAGE_SIZE, getCategories, getLgas, searchJobs, type JobFilters } from "@/lib/queries";
+import type { JobType, WorkMode } from "@/lib/types";
+
+type SP = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+
+/** Reads filters from the URL. `fixed` filters (from a landing page path) win over the query string. */
+export function parseFilters(sp: SP, fixed: Partial<JobFilters> = {}): JobFilters {
+  const type = one(sp.type);
+  const mode = one(sp.mode);
+  const posted = Number(one(sp.posted));
+  return {
+    q: one(sp.q)?.slice(0, 100),
+    lga: one(sp.lga),
+    category: one(sp.category),
+    type: type && type in JOB_TYPE_LABELS ? (type as JobType) : undefined,
+    mode: mode && mode in WORK_MODE_LABELS ? (mode as WorkMode) : undefined,
+    posted: posted === 1 || posted === 7 || posted === 30 ? posted : undefined,
+    salaryOnly: one(sp.salary) === "1",
+    government: one(sp.gov) === "1",
+    sort: one(sp.sort) === "salary" ? "salary" : "newest",
+    page: Math.max(1, Number(one(sp.page)) || 1),
+    ...fixed,
+  };
+}
+
+function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "true" : undefined}
+      className={`chip min-h-9 ${active ? "bg-blue text-white" : "border border-line bg-white text-ink hover:border-blue"}`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export async function JobSearch({
+  sp,
+  basePath = "/jobs",
+  fixed = {},
+  heading,
+  intro,
+}: {
+  sp: SP;
+  basePath?: string;
+  fixed?: Partial<JobFilters>;
+  heading?: string;
+  intro?: React.ReactNode;
+}) {
+  const f = parseFilters(sp, fixed);
+  const [lgas, categories, { jobs, total }] = await Promise.all([getLgas(), getCategories(), searchJobs(f)]);
+
+  const lgaName = lgas.find((l) => l.slug === f.lga)?.name;
+  const catName = categories.find((c) => c.slug === f.category)?.name;
+  const title =
+    heading ?? `${f.government ? "Government" : catName ?? (f.q ? `“${f.q}”` : "All")} jobs in ${lgaName ?? "Niger State"}`;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = f.page ?? 1;
+  const first = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const last = Math.min(page * PAGE_SIZE, total);
+
+  // Links keep the other filters; filters fixed by the path aren't repeated in the query.
+  const href = (patch: Record<string, string | undefined>) => {
+    const cur: Record<string, string | undefined> = {
+      q: f.q,
+      lga: fixed.lga ? undefined : f.lga,
+      category: fixed.category ? undefined : f.category,
+      type: f.type,
+      mode: f.mode,
+      posted: f.posted ? String(f.posted) : undefined,
+      salary: f.salaryOnly ? "1" : undefined,
+      gov: fixed.government ? undefined : f.government ? "1" : undefined,
+      sort: f.sort === "salary" ? "salary" : undefined,
+      page: undefined,
+      ...patch,
+    };
+    const p = new URLSearchParams();
+    Object.entries(cur).forEach(([k, v]) => v && p.set(k, v));
+    const s = p.toString();
+    return s ? `${basePath}?${s}` : basePath;
+  };
+  const anyFilter = f.q || (!fixed.lga && f.lga) || (!fixed.category && f.category) || f.type || f.mode || f.posted || f.salaryOnly;
+
+  return (
+    <>
+      <div className="bg-navy py-5">
+        <div className="container-page">
+          <SearchForm lgas={lgas} categories={categories} defaults={{ q: f.q, lga: f.lga, category: f.category }} />
+        </div>
+      </div>
+
+      <div className="container-page grid gap-6 py-8 lg:grid-cols-[15rem_1fr]">
+        <aside aria-label="Filters" className="order-2 space-y-5 lg:order-1">
+          <details className="card p-4 lg:open:block" open>
+            <summary className="cursor-pointer font-semibold lg:hidden">Filters</summary>
+            <div className="mt-3 space-y-5 lg:mt-0">
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Job type</h2>
+                <div className="flex flex-wrap gap-2">
+                  <Chip href={href({ type: undefined })} active={!f.type}>Any</Chip>
+                  {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
+                    <Chip key={v} href={href({ type: v })} active={f.type === v}>{l}</Chip>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Work mode</h2>
+                <div className="flex flex-wrap gap-2">
+                  <Chip href={href({ mode: undefined })} active={!f.mode}>Any</Chip>
+                  {Object.entries(WORK_MODE_LABELS).map(([v, l]) => (
+                    <Chip key={v} href={href({ mode: v })} active={f.mode === v}>{l}</Chip>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Date posted</h2>
+                <div className="flex flex-wrap gap-2">
+                  <Chip href={href({ posted: undefined })} active={!f.posted}>Any time</Chip>
+                  <Chip href={href({ posted: "1" })} active={f.posted === 1}>Last 24 hours</Chip>
+                  <Chip href={href({ posted: "7" })} active={f.posted === 7}>Last 7 days</Chip>
+                  <Chip href={href({ posted: "30" })} active={f.posted === 30}>Last 30 days</Chip>
+                </div>
+              </div>
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Salary</h2>
+                <Chip href={href({ salary: f.salaryOnly ? undefined : "1" })} active={Boolean(f.salaryOnly)}>Shows salary</Chip>
+              </div>
+              {!fixed.government && (
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Employer</h2>
+                  <Chip href={href({ gov: f.government ? undefined : "1" })} active={Boolean(f.government)}>Government only</Chip>
+                </div>
+              )}
+              {anyFilter && (
+                <Link href={basePath} className="inline-block text-sm font-semibold text-blue">Clear all filters</Link>
+              )}
+            </div>
+          </details>
+        </aside>
+
+        <section aria-labelledby="results-heading" className="order-1 lg:order-2">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 id="results-heading" className="text-2xl font-bold">{title}</h1>
+              {intro && <div className="mt-1 max-w-2xl text-sm text-muted">{intro}</div>}
+              <p className="mt-1 text-sm text-muted">
+                {total > 0 ? `Showing ${first}–${last} of ${total} jobs` : "No jobs match this search yet"}
+              </p>
+            </div>
+            <div className="flex gap-2 text-sm">
+              <Chip href={href({ sort: undefined })} active={f.sort !== "salary"}>Newest</Chip>
+              <Chip href={href({ sort: "salary" })} active={f.sort === "salary"}>Highest salary</Chip>
+            </div>
+          </div>
+
+          {jobs.length > 0 ? (
+            <div className="grid gap-3">
+              {jobs.map((job) => <JobCard key={job.id} job={job} />)}
+            </div>
+          ) : (
+            <div className="card p-8 text-center">
+              <p className="font-semibold">Nothing here yet.</p>
+              <p className="mt-1 text-sm text-muted">Try another LGA or a broader search, or turn on job alerts.</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Link href="/jobs" className="btn btn-outline">See all jobs</Link>
+                <Link href="/dashboard/alerts" className="btn btn-outline">Set up alerts</Link>
+              </div>
+            </div>
+          )}
+
+          {pages > 1 && (
+            <nav className="mt-6 flex items-center justify-between" aria-label="Pages">
+              {page > 1 ? <Link className="btn btn-outline" href={href({ page: String(page - 1) })}>Previous</Link> : <span />}
+              <span className="text-sm text-muted">Page {page} of {pages}</span>
+              {page < pages ? <Link className="btn btn-outline" href={href({ page: String(page + 1) })}>Next</Link> : <span />}
+            </nav>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+export function JobsSkeleton() {
+  return (
+    <>
+      <div className="bg-navy py-5"><div className="container-page h-11" /></div>
+      <div className="container-page grid gap-3 py-8" aria-busy="true" aria-label="Loading jobs">
+        {Array.from({ length: 5 }, (_, i) => <div key={i} className="card h-28 animate-pulse" />)}
+      </div>
+    </>
+  );
+}
