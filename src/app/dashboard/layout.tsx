@@ -15,7 +15,9 @@ export const metadata = { robots: { index: false } };
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <div className="container-page py-6 sm:py-8">
-      <TabNav tabs={TABS} label="Your account" />
+      <Suspense fallback={<div className="h-11" />}>
+          <TabNav tabs={TABS} label="Your account" />
+        </Suspense>
       <div className="pt-6">
         <Suspense fallback={<div className="card h-64 animate-pulse" aria-busy="true" />}>
           <Guard>{children}</Guard>

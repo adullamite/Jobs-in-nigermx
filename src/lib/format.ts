@@ -48,3 +48,13 @@ export function formatDate(iso: string | null): string {
 export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 }
+
+/** Prices are stored in kobo. */
+export function formatNaira(kobo: number): string {
+  return `₦${naira.format(Math.round(kobo / 100))}`;
+}
+
+/** ISO timestamp n days before now. */
+export function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 86400000).toISOString();
+}

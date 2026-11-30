@@ -30,21 +30,23 @@ const naira = z
   .nullable()
   .optional();
 
+const emailField = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email"));
+
 // ---------- Accounts ----------
 export const signUpSchema = z.object({
   full_name: z.string().trim().min(2, "Enter your name").max(80),
-  email: z.email("Enter a valid email").trim().toLowerCase(),
+  email: emailField,
   password: z.string().min(8, "Use at least 8 characters").max(72),
   role: z.enum(["seeker", "employer"], { error: "Choose one" }),
   consent: z.literal("on", { error: "You need to accept the terms and privacy policy" }),
 });
 
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email").trim().toLowerCase(),
+  email: emailField,
   password: z.string().min(1, "Enter your password"),
 });
 
-export const emailOnlySchema = z.object({ email: z.email("Enter a valid email").trim().toLowerCase() });
+export const emailOnlySchema = z.object({ email: emailField });
 
 export const newPasswordSchema = z
   .object({ password: z.string().min(8, "Use at least 8 characters").max(72), confirm: z.string() })

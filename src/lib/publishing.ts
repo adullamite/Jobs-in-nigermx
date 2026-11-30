@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
 import { createAdminClient } from "./supabase/admin";
-import { JOB_LIFETIME_DAYS } from "./site";
+import { expiryFor } from "./expiry";
 import { sendEmail, url } from "./email";
 import { formatDate } from "./format";
 
@@ -20,14 +20,6 @@ export async function hasFreePost(companyId: string, db: Admin = createAdminClie
     .eq("company_id", companyId)
     .eq("reason", "first_free");
   return (count ?? 0) === 0;
-}
-
-/** Live for 30 days, or until the end of the deadline day if that comes first. */
-export function expiryFor(deadline: string | null, from = new Date()): string {
-  const max = new Date(from.getTime() + JOB_LIFETIME_DAYS * 86400000);
-  if (!deadline) return max.toISOString();
-  const end = new Date(`${deadline}T23:59:59+01:00`);
-  return (end < max ? end : max).toISOString();
 }
 
 export type PublishResult = { ok: true; free: boolean } | { ok: false; reason: string };

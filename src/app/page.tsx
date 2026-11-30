@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { JobCard } from "@/components/job-card";
 import { SearchForm } from "@/components/search-form";
-import { getCategories, getHomeStats, getLgas, searchJobs } from "@/lib/queries";
+import { getCategories, getFeaturedJobs, getHomeStats, getLgas, searchJobs } from "@/lib/queries";
 
 const STEPS = [
   { n: "1", title: "Search near you", body: "Pick your LGA or town and see jobs close to home." },
@@ -15,11 +15,12 @@ export default async function HomePage() {
   cacheLife("minutes");
   cacheTag("jobs");
 
-  const [lgas, categories, stats, latest] = await Promise.all([
+  const [lgas, categories, stats, latest, featured] = await Promise.all([
     getLgas(),
     getCategories(),
     getHomeStats(),
-    searchJobs({ page: 1 }),
+    searchJobs({ page: 1, pageSize: 8 }),
+    getFeaturedJobs(4),
   ]);
 
   return (
@@ -50,6 +51,15 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {featured.length > 0 && (
+        <section className="container-page pt-12" aria-labelledby="featured-heading">
+          <h2 id="featured-heading" className="mb-4 text-2xl font-bold">Featured jobs</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {featured.map((job) => <JobCard key={job.id} job={job} />)}
+          </div>
+        </section>
+      )}
+
       <section className="container-page py-12">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
@@ -75,8 +85,21 @@ export default async function HomePage() {
           <h2 className="mb-4 text-2xl font-bold">Jobs near you</h2>
           <div className="flex flex-wrap gap-2">
             {lgas.map((l) => (
-              <Link key={l.slug} href={`/jobs?lga=${l.slug}`} className="chip border border-line bg-white py-2 text-ink hover:border-blue hover:text-blue">
+              <Link key={l.slug} href={`/jobs/lga/${l.slug}`} className="chip border border-line bg-white py-2 text-ink hover:border-blue hover:text-blue">
                 {l.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {categories.length > 0 && (
+        <section className="container-page pb-12">
+          <h2 className="mb-4 text-2xl font-bold">Browse by sector</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {categories.map((c) => (
+              <Link key={c.slug} href={`/jobs/category/${c.slug}`} className="card p-4 text-sm font-semibold hover:border-blue hover:text-blue">
+                {c.name}
               </Link>
             ))}
           </div>

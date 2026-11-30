@@ -31,3 +31,5 @@ export function publicStorageUrl(bucket: string, path: string | null | undefined
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   return `${base}/storage/v1/object/public/${bucket}/${path}`;
 }
+
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
