@@ -25,8 +25,11 @@ are Promises; `PageProps<"/route">` and `LayoutProps` are global types. Check `n
   Tokens live in `src/app/globals.css`. Do not copy Jobinabuja's UI.
 
 ## Roles
-seeker, employer, admin (checked with `is_admin()` in SQL). Sign-up can never create an admin.
+seeker, employer, admin (checked with `private.is_admin()` in SQL). Sign-up can never create an admin.
+Helper functions live in the `private` schema (not exposed by the API). New SECURITY DEFINER
+functions go there too; run Supabase's security advisor after each migration.
 
 ## Current phase
-Phase 0 done (scaffold, schema, public job list and job detail). Next: Phase 1 auth
-(sign up, log in, role choice) and connecting the Supabase project.
+Phase 0 done (scaffold, schema, public job list and job detail).
+Supabase project `jobs-in-nigermx` (ref hitccompkdwwxhfyeing, eu-west-1) is live with all migrations
+and seed data applied. Next: Phase 1 auth (sign up, log in, role choice).
