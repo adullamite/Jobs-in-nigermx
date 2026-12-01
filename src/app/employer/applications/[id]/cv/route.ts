@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Opens an applicant's CV for the employer who owns the job, through a 2-minute signed link.
@@ -8,8 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function GET(request: NextRequest, ctx: RouteContext<"/employer/applications/[id]/cv">) {
   const { id } = await ctx.params;
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return NextResponse.redirect(new URL("/login", request.url));
+  const user = await getUser();
+  if (!user) return NextResponse.redirect(new URL("/login", request.url));
 
   // RLS returns the application only to the seeker, the job owner or an admin.
   const { data: app } = await supabase
@@ -17,8 +18,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/employer/app
     .select("id, status, cv_path, seeker_id, job:jobs(id, company:companies(owner_id))")
     .eq("id", id)
     .maybeSingle();
-  const isOwner = app?.job?.company?.owner_id === auth.user.id;
-  if (!app?.cv_path || !(isOwner || app.seeker_id === auth.user.id)) {
+  const isOwner = app?.job?.company?.owner_id === user.id;
+  if (!app?.cv_path || !(isOwner || app.seeker_id === user.id)) {
     return new NextResponse("Not found", { status: 404 });
   }
   if (isOwner && app.status === "applied") {

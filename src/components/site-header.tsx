@@ -40,7 +40,7 @@ function SignedOut() {
   return (
     <>
       <Link href="/login" className="px-2 text-sm font-medium text-white/85 hover:text-white">Log in</Link>
-      <Link href="/employer/jobs/new" className="btn btn-amber hidden text-sm sm:inline-flex">Post a job</Link>
+      <Link href="/employer/jobs/new" prefetch={false} className="btn btn-amber hidden text-sm sm:inline-flex">Post a job</Link>
     </>
   );
 }
@@ -51,10 +51,11 @@ async function AccountMenu() {
   return (
     <>
       {profile.role === "employer" && (
-        <Link href="/employer/jobs/new" className="btn btn-amber hidden text-sm sm:inline-flex">Post a job</Link>
+        <Link href="/employer/jobs/new" prefetch={false} className="btn btn-amber hidden text-sm sm:inline-flex">Post a job</Link>
       )}
       <Link
         href={homeFor(profile.role)}
+        prefetch={false}
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-medium hover:bg-white/10"
         aria-label="Your account"
       >

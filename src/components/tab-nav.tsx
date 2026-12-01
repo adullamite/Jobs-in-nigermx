@@ -21,6 +21,7 @@ export function TabNav({ tabs, label, sidebar = false }: { tabs: Tab[]; label: s
             <li key={t.href}>
               <Link
                 href={t.href}
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex min-h-11 w-full items-center justify-between gap-2 px-3 text-sm font-medium ${
                   sidebar ? "border-b-2 lg:rounded-lg lg:border-b-0" : "border-b-2"

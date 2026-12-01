@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/auth";
 
 // Data download (Nigeria Data Protection Act): everything the user can see about themselves.
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return NextResponse.redirect(new URL("/login", request.url));
-  const uid = auth.user.id;
+  const user = await getUser();
+  if (!user) return NextResponse.redirect(new URL("/login", request.url));
+  const uid = user.id;
 
   const [profile, seeker, applications, saved, companies, reports] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
   const body = JSON.stringify(
     {
       exported_at: new Date().toISOString(),
-      account: { id: uid, email: auth.user.email, created_at: auth.user.created_at },
+      account: { id: uid, email: user.email },
       profile: profile.data,
       seeker_profile: seeker.data,
       applications: applications.data,

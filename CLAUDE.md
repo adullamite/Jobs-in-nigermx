@@ -36,6 +36,9 @@ functions go there too; run Supabase's security advisor after each migration.
 - `src/components/forms/*` client forms; `src/components/form.tsx` ActionForm + SubmitButton.
 - `src/lib/database.types.ts` generated types; regenerate after each migration.
 - Pages that read cookies must sit inside `<Suspense>` (cache components are on).
+- Identity comes from `getUser()` in `src/lib/auth.ts` (local `getClaims()` check, no network). Don't call `supabase.auth.getUser()` per request.
+- Links into signed-in areas use `prefetch={false}`; prefetching them runs their queries.
+- Production runs in Vercel `dub1` (Dublin), next to Supabase `eu-west-1`.
 
 ## Current phase
 Phases 0–5 built. Supabase project `jobs-in-nigermx` (ref hitccompkdwwxhfyeing, eu-west-1) has all migrations,

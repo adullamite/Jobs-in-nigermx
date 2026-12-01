@@ -25,6 +25,7 @@ export function BottomNav() {
           <li key={i.href}>
             <Link
               href={i.href}
+              prefetch={i.href === "/account" || i.href.startsWith("/employer") ? false : undefined}
               aria-current={active(i.href) ? "page" : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active(i.href) ? "text-blue" : "text-muted"}`}
             >

@@ -8,13 +8,17 @@ import type { Tables } from "./database.types";
 
 export type Profile = Tables<"profiles">;
 
-/** The signed-in user, verified with Supabase Auth. Cached for one request. */
-export const getUser = cache(async () => {
+/** The signed-in user. Cached for one request.
+ *  getClaims() verifies the login token's signature locally (this project uses asymmetric
+ *  signing keys), so it doesn't cost a round trip to Supabase on every page like getUser(). */
+export const getUser = cache(async (): Promise<{ id: string; email: string | null } | null> => {
   await cookies(); // always request-time, even before Supabase is configured
   if (!hasSupabase) return null;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user ?? null;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 });
 
 export const getProfile = cache(async (): Promise<Profile | null> => {
