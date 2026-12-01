@@ -2,12 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { SETUP_MESSAGE, hasSupabase } from "@/lib/supabase/env";
 import { fail, done, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
 import { emailOnlySchema, loginSchema, newPasswordSchema, signUpSchema } from "@/lib/validations";
 import { homeFor, safeNext } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 
 export async function signUp(_: ActionState, fd: FormData): Promise<ActionState> {
+  if (!hasSupabase) return fail(SETUP_MESSAGE);
   const parsed = signUpSchema.safeParse(formObject(fd));
   if (!parsed.success) return fail("Please fix the highlighted fields.", fieldErrors(parsed.error));
   const { email, password, full_name, role } = parsed.data;
@@ -30,6 +32,7 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
 }
 
 export async function logIn(_: ActionState, fd: FormData): Promise<ActionState> {
+  if (!hasSupabase) return fail(SETUP_MESSAGE);
   const raw = formObject(fd);
   const parsed = loginSchema.safeParse(raw);
   if (!parsed.success) return fail("Please fix the highlighted fields.", fieldErrors(parsed.error));
@@ -46,6 +49,7 @@ export async function logIn(_: ActionState, fd: FormData): Promise<ActionState> 
 }
 
 export async function sendMagicLink(_: ActionState, fd: FormData): Promise<ActionState> {
+  if (!hasSupabase) return fail(SETUP_MESSAGE);
   const parsed = emailOnlySchema.safeParse(formObject(fd));
   if (!parsed.success) return fail("Enter a valid email.", fieldErrors(parsed.error));
   const supabase = await createClient();
@@ -58,6 +62,7 @@ export async function sendMagicLink(_: ActionState, fd: FormData): Promise<Actio
 }
 
 export async function requestPasswordReset(_: ActionState, fd: FormData): Promise<ActionState> {
+  if (!hasSupabase) return fail(SETUP_MESSAGE);
   const parsed = emailOnlySchema.safeParse(formObject(fd));
   if (!parsed.success) return fail("Enter a valid email.", fieldErrors(parsed.error));
   const supabase = await createClient();
@@ -68,6 +73,7 @@ export async function requestPasswordReset(_: ActionState, fd: FormData): Promis
 }
 
 export async function updatePassword(_: ActionState, fd: FormData): Promise<ActionState> {
+  if (!hasSupabase) return fail(SETUP_MESSAGE);
   const parsed = newPasswordSchema.safeParse(formObject(fd));
   if (!parsed.success) return fail("Please fix the highlighted fields.", fieldErrors(parsed.error));
   const supabase = await createClient();

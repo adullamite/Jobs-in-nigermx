@@ -119,6 +119,7 @@
   }
   .check .check-box {
     position: relative;
+    pointer-events: none; /* taps reach the real checkbox underneath */
     width: 1.3rem;
     height: 1.3rem;
     border: 2px solid var(--color-line-strong);
