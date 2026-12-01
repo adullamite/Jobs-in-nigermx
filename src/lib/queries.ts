@@ -141,18 +141,19 @@ export async function getSimilarJobs(categoryId: number, excludeId: string, limi
   return (data ?? []) as unknown as JobListItem[];
 }
 
-export async function getHomeStats(): Promise<{ open: number; thisWeek: number }> {
+export async function getHomeStats(): Promise<{ open: number; thisWeek: number; employers: number }> {
   "use cache";
   cacheLife("minutes");
-  cacheTag("jobs");
-  if (!hasSupabase) return { open: 0, thisWeek: 0 };
+  cacheTag("jobs", "companies");
+  if (!hasSupabase) return { open: 0, thisWeek: 0, employers: 0 };
   const supabase = createPublicClient();
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
-  const [open, week] = await Promise.all([
+  const [open, week, employers] = await Promise.all([
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "published").gte("published_at", weekAgo),
+    supabase.from("companies").select("id", { count: "exact", head: true }).eq("verification_status", "verified"),
   ]);
-  return { open: open.count ?? 0, thisWeek: week.count ?? 0 };
+  return { open: open.count ?? 0, thisWeek: week.count ?? 0, employers: employers.count ?? 0 };
 }
 
 /** Live job counts per LGA slug, for the LGA directory. */

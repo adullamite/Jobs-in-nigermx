@@ -1,0 +1,207 @@
+/*
+ * Section patterns modelled on Watermelon UI blocks (MIT licence, ui.watermelon.sh):
+ * staggered entrance, centered search hero, stats band, FAQ accordion, highlighted
+ * pricing card and call-to-action band. Rebuilt here in plain CSS with the
+ * Jobs in NigerMx tokens; no animation library is needed.
+ */
+
+@layer components {
+  /* ---------- Staggered entrance. Set --i on each child for its delay. ---------- */
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  /* Sections fade up as they scroll into view, where the browser supports it. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero-glow {
+    background:
+      radial-gradient(60rem 30rem at 50% -10%, rgb(31 95 191 / 0.55), transparent 60%),
+      radial-gradient(30rem 18rem at 85% 110%, rgb(245 179 1 / 0.18), transparent 70%),
+      var(--color-navy);
+  }
+  .proof-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(255 255 255 / 0.08);
+    padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+    font-size: 0.85rem;
+    backdrop-filter: blur(6px);
+  }
+  .proof-pill .stack {
+    display: flex;
+  }
+  .proof-pill .stack > span {
+    display: flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid var(--color-navy);
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+  .proof-pill .stack > span:first-child {
+    margin-left: 0;
+  }
+  .hero-search {
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.1);
+    padding: 0.6rem;
+    box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(8px);
+  }
+
+  /* ---------- Stats band ---------- */
+  .stats-band {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+  }
+  @media (min-width: 768px) {
+    .stats-band { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .stats-band > div {
+    padding: 1.25rem 1.25rem 1.1rem;
+    border-color: var(--color-line);
+  }
+  .stats-band > div:nth-child(odd) { border-right: 1px solid var(--color-line); }
+  .stats-band > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-line); }
+  @media (min-width: 768px) {
+    .stats-band > div { border-bottom: 0 !important; border-right: 1px solid var(--color-line); }
+    .stats-band > div:last-child { border-right: 0; }
+  }
+  .stats-band dt {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  .stats-band dd {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-navy);
+  }
+
+  /* ---------- FAQ accordion (native <details>, no JavaScript) ---------- */
+  .faq {
+    border-top: 1px solid var(--color-line);
+  }
+  .faq details {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .faq summary {
+    display: flex;
+    min-height: 56px;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    font-weight: 600;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "";
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 50%;
+    background:
+      linear-gradient(currentColor, currentColor) center / 11px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 11px no-repeat,
+      var(--color-blue-50);
+    color: var(--color-blue);
+    transition: transform 0.25s ease, background-color 0.2s;
+  }
+  .faq details[open] summary::after {
+    transform: rotate(45deg);
+    background-color: var(--color-amber-50);
+  }
+  .faq details > div {
+    padding: 0 2.5rem 1.1rem 0;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+  .faq details[open] > div {
+    animation: rise 0.35s ease both;
+  }
+
+  /* ---------- Pricing card highlight ---------- */
+  .price-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    padding: 1.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .price-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px -18px rgb(15 42 68 / 0.4);
+  }
+  .price-card.is-popular {
+    border: 0;
+    background: var(--color-navy);
+    color: #fff;
+    box-shadow: 0 24px 48px -24px rgb(15 42 68 / 0.8);
+  }
+  .price-card.is-popular .muted { color: rgb(255 255 255 / 0.7); }
+  .price-card .badge {
+    position: absolute;
+    top: -0.7rem;
+    left: 1.5rem;
+    border-radius: 999px;
+    background: var(--color-amber);
+    padding: 0.15rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  /* ---------- Call-to-action band ---------- */
+  .cta-band {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--color-blue);
+    color: #fff;
+  }
+  .cta-band::before {
+    content: "";
+    position: absolute;
+    inset: auto -10% -60% auto;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(245 179 1 / 0.35), transparent 65%);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .reveal, .faq details[open] > div { animation: none !important; }
+  .price-card, .faq summary::after { transition: none; }
+}
