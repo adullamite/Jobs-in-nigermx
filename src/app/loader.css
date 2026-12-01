@@ -1,0 +1,122 @@
+/*
+ * River Pin loader. Every animated property is transform or opacity on an HTML layer,
+ * so the animation runs on the compositor (no layout or repaint per frame).
+ * DOM: wrapper, stage, 2 ripples, pin + bob layers, logo SVG, masked light bar, label.
+ */
+@layer components {
+  .river-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    /* Invisible for the first 180 ms, so fast page changes never flash a loader. */
+    opacity: 0;
+    animation: rl-in 0.35s ease-out 0.18s forwards;
+  }
+
+  .river-loader .rl-stage {
+    position: relative;
+    display: grid;
+    width: 120px;
+    height: 120px;
+    place-items: center;
+  }
+
+  /* Ripples spreading out from the pin's tip, like a drop on a river. */
+  .river-loader .rl-ripple {
+    position: absolute;
+    left: 50%;
+    top: 88%;
+    width: 110px;
+    height: 28px;
+    margin: -14px 0 0 -55px;
+    border: 1.5px solid var(--color-blue);
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.3);
+    animation: rl-ripple 2.4s cubic-bezier(0.25, 0.6, 0.35, 1) 0.35s infinite;
+  }
+  .river-loader .rl-ripple:nth-child(2) {
+    animation-delay: 1.55s;
+  }
+
+  .river-loader .rl-pin {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    transform-origin: 50% 100%;
+    animation: rl-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
+  /* Separate layer so each element runs a single transform animation (keeps both on the GPU). */
+  .river-loader .rl-bob {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: rl-bob 3.2s ease-in-out 0.9s infinite;
+  }
+  .river-loader .rl-pin svg {
+    display: block;
+  }
+
+  .river-loader .rl-flow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M15.5 16.5c2.8-2.4 5.7-2.4 8.5 0s5.7 2.4 8.5 0'/%3E%3Cpath d='M15.5 23.5c2.8-2.4 5.7-2.4 8.5 0s5.7 2.4 8.5 0'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M15.5 16.5c2.8-2.4 5.7-2.4 8.5 0s5.7 2.4 8.5 0'/%3E%3Cpath d='M15.5 23.5c2.8-2.4 5.7-2.4 8.5 0s5.7 2.4 8.5 0'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+  .river-loader .rl-flow > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 246 220 / 0.95), transparent);
+    transform: translateX(-100%);
+    animation: rl-flow 2.2s cubic-bezier(0.45, 0, 0.55, 1) 0.8s infinite;
+  }
+
+  .river-loader .rl-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+}
+
+@keyframes rl-in {
+  to { opacity: 1; }
+}
+@keyframes rl-reveal {
+  from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rl-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes rl-ripple {
+  0% { opacity: 0; transform: scale(0.3); }
+  15% { opacity: 0.5; }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+@keyframes rl-flow {
+  0% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(260%); }
+}
+
+/* Reduced motion: still logo, nothing looping. */
+@media (prefers-reduced-motion: reduce) {
+  .river-loader,
+  .river-loader .rl-pin,
+  .river-loader .rl-bob,
+  .river-loader .rl-ripple,
+  .river-loader .rl-flow > span {
+    animation: none;
+  }
+  .river-loader { opacity: 1; }
+  .river-loader .rl-ripple,
+  .river-loader .rl-flow { display: none; }
+}

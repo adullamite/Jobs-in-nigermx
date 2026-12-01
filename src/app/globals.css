@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./uiverse.css";
 @import "./blocks.css";
+@import "./loader.css";
 
 /* Jobs in NigerMx brand tokens: navy, blue and amber */
 @theme {
