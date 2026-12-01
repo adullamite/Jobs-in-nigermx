@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { TabNav } from "@/components/tab-nav";
-import { requireAdmin } from "@/lib/auth";
+import { getProfile } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 const TABS = [
   { href: "/admin", label: "Overview", exact: true },
@@ -33,6 +34,8 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 }
 
 async function Guard({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const profile = await getProfile();
+  if (!profile) redirect("/login?next=/admin");
+  if (profile.role !== "admin") redirect("/no-access?need=admin");
   return <>{children}</>;
 }

@@ -11,7 +11,7 @@ type Opt = { value: number; label: string };
 
 export function CompanyForm({ company, lgas, sectors }: { company: Tables<"companies"> | null; lgas: Opt[]; sectors: Opt[] }) {
   return (
-    <ActionForm action={saveCompany} className="space-y-4">
+    <ActionForm action={saveCompany} className="space-y-4" draftKey="company">
       {(state) => (
         <>
           <TextField name="name" label="Business name" required defaultValue={company?.name} state={state} />
@@ -57,7 +57,7 @@ export function JobForm({
   const [method, setMethod] = useState(job?.apply_method ?? "on_site");
   const options = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
   return (
-    <ActionForm action={saveJob} className="space-y-5">
+    <ActionForm action={saveJob} className="space-y-5" draftKey={`job:${job?.id ?? "new"}`}>
       {(state) => (
         <>
           {job && <input type="hidden" name="job_id" value={job.id} />}
@@ -170,7 +170,7 @@ export function ApplicantStatusForm({ applicationId, status }: { applicationId: 
 
 export function NoteForm({ applicationId }: { applicationId: string }) {
   return (
-    <ActionForm action={addNote} className="space-y-2" resetOnSuccess>
+    <ActionForm action={addNote} className="space-y-2" resetOnSuccess draftKey={`note:${applicationId}`}>
       {(state) => (
         <>
           <input type="hidden" name="application_id" value={applicationId} />

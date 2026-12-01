@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fail, done, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
+import { fail, done, needLogin, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
 import { applicationStatusSchema, companySchema, jobSchema, noteSchema } from "@/lib/validations";
 import { getProfile } from "@/lib/auth";
 import { getMyCompany } from "@/lib/employer";
@@ -17,7 +17,7 @@ import { formatNaira } from "@/lib/format";
 
 async function employerOrFail() {
   const profile = await getProfile();
-  if (!profile) return { error: fail("Please log in first.") } as const;
+  if (!profile) return { error: needLogin() } as const;
   if (profile.role !== "employer") return { error: fail("Only employer accounts can do this.") } as const;
   return { profile } as const;
 }
@@ -59,7 +59,7 @@ export async function saveCompany(_: ActionState, fd: FormData): Promise<ActionS
     }
     revalidateTag(`company:${existing.slug}`, "max");
     revalidatePath("/employer", "layout");
-    return done(existing.verification_status === "rejected" ? "Saved and sent for verification again." : "Business details saved.");
+    return done(existing.verification_status === "rejected" ? "Saved and sent for verification again." : "Business details saved.", { href: "/employer/jobs/new", label: "Post a job" });
   }
 
   const { error } = await supabase
@@ -354,5 +354,5 @@ export async function uploadReceipt(_: ActionState, fd: FormData): Promise<Actio
     cta: { label: "Confirm payment", url: url("/admin/payments") },
   });
   revalidatePath("/employer/billing");
-  return done("Receipt received. We'll add your credits once the payment is confirmed, usually within a few hours.");
+  return done("Receipt received. We'll add your credits once the payment is confirmed, usually within a few hours.", { href: "/employer/jobs/new", label: "Write your next job meanwhile" });
 }

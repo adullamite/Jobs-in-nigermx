@@ -30,6 +30,11 @@ async function Forms({ searchParams }: Pick<PageProps<"/login">, "searchParams">
           That link has expired or was already used. Log in, or ask for a new link.
         </p>
       )}
+      {next && sp.error !== "link" && (
+        <p role="status" className="mb-4 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue">
+          Log in to continue. You&apos;ll go straight back to the page you were on.
+        </p>
+      )}
       <LoginForm next={next || undefined} />
       <hr className="my-6 border-line" />
       <MagicLinkForm />

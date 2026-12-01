@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { TabNav } from "@/components/tab-nav";
-import { requireEmployer } from "@/lib/auth";
+import { getProfile } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 const TABS = [
   { href: "/employer", label: "Overview", exact: true },
@@ -31,6 +32,8 @@ export default function EmployerLayout({ children }: LayoutProps<"/employer">) {
 }
 
 async function Guard({ children }: { children: React.ReactNode }) {
-  await requireEmployer();
+  const profile = await getProfile();
+  if (!profile) redirect("/login?next=/employer");
+  if (profile.role !== "employer") redirect("/no-access?need=employer");
   return <>{children}</>;
 }

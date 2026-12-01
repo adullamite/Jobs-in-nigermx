@@ -33,6 +33,7 @@ export function RiverLoader({ label = "Loading", fullHeight = true }: { label?: 
         </div>
       </div>
       <span className="rl-label">{label}…</span>
+      <span className="rl-slow">Still loading. Your connection seems slow; the page will appear as soon as it arrives.</span>
     </div>
   );
 }

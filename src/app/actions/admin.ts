@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fail, done, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
+import { fail, done, needLogin, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
 import { getProfile } from "@/lib/auth";
 import { audit, creditBalance, publishJob } from "@/lib/publishing";
 import { grantCreditsSchema, planPriceSchema, rejectSchema, tipSchema } from "@/lib/validations";
@@ -14,7 +14,8 @@ import { uniqueSlug } from "@/lib/slug";
 /** Every admin action checks the role again on the server. */
 async function adminOrFail() {
   const profile = await getProfile();
-  if (!profile || profile.role !== "admin") return { error: fail("Admins only.") } as const;
+  if (!profile) return { error: needLogin() } as const;
+  if (profile.role !== "admin") return { error: fail("Admins only.") } as const;
   return { profile, db: createAdminClient() } as const;
 }
 
@@ -287,7 +288,7 @@ export async function saveTip(_: ActionState, fd: FormData): Promise<ActionState
   }
   revalidateTag("tips", "max");
   revalidatePath("/admin/tips");
-  return done(publish ? "Saved and published." : "Saved as draft.");
+  return done(publish ? "Saved and published." : "Saved as draft.", { href: "/admin/tips", label: "All articles" });
 }
 
 export async function deleteTip(fd: FormData) {

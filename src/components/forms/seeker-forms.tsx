@@ -19,7 +19,7 @@ export type SeekerDefaults = {
 
 export function SeekerProfileForm({ lgas, defaults, onboarding = false }: { lgas: Opt[]; defaults: SeekerDefaults; onboarding?: boolean }) {
   return (
-    <ActionForm action={saveSeekerProfile} className="space-y-4">
+    <ActionForm action={saveSeekerProfile} className="space-y-4" draftKey="seeker-profile">
       {(state) => (
         <>
           {onboarding && <input type="hidden" name="onboarding" value="1" />}
@@ -76,7 +76,7 @@ export function AlertsForm({ lgas, optIn, selected }: { lgas: Opt[]; optIn: bool
 
 export function ApplyForm({ jobId, hasCv, cvName }: { jobId: string; hasCv: boolean; cvName?: string }) {
   return (
-    <ActionForm action={applyToJob} className="space-y-4">
+    <ActionForm action={applyToJob} className="space-y-4" draftKey={`apply:${jobId}`}>
       {(state) => (
         <>
           <input type="hidden" name="job_id" value={jobId} />
@@ -115,7 +115,7 @@ export function ReportForm({ jobId }: { jobId: string }) {
     { value: "other", label: "Something else" },
   ];
   return (
-    <ActionForm action={reportJob} className="space-y-4">
+    <ActionForm action={reportJob} className="space-y-4" draftKey={`report:${jobId}`}>
       {(state) =>
         state.ok ? null : (
           <>

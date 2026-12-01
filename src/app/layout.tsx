@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BottomNav } from "@/components/bottom-nav";
+import { OfflineBanner } from "@/components/offline-banner";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-NG" className="antialiased">
       <body className="flex min-h-dvh flex-col">
         <SiteHeader />
+        <OfflineBanner />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
         <Suspense fallback={null}>

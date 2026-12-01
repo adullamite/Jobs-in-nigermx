@@ -29,7 +29,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 export async function requireRole(roles: Profile["role"][], next = "/") {
   const profile = await getProfile();
   if (!profile) redirect(`/login?next=${encodeURIComponent(next)}`);
-  if (!roles.includes(profile.role)) redirect(homeFor(profile.role));
+  if (!roles.includes(profile.role)) redirect(`/no-access?need=${roles[0]}`);
   return profile;
 }
 

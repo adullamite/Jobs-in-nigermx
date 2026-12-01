@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fail, done, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
+import { fail, done, needLogin, fieldErrors, formObject, type ActionState } from "@/lib/action-state";
 import { alertsSchema, applySchema, reportSchema, seekerProfileSchema } from "@/lib/validations";
 import { getProfile } from "@/lib/auth";
 import { CV_TYPES, MAX_CV_BYTES } from "@/lib/site";
@@ -12,7 +12,7 @@ import { adminEmail, sendEmail, url } from "@/lib/email";
 
 async function seekerOrFail() {
   const profile = await getProfile();
-  if (!profile) return { error: fail("Please log in first.") } as const;
+  if (!profile) return { error: needLogin() } as const;
   if (profile.role !== "seeker") return { error: fail("Only job seeker accounts can do this.") } as const;
   return { profile } as const;
 }
@@ -64,7 +64,7 @@ export async function saveSeekerProfile(_: ActionState, fd: FormData): Promise<A
 
   revalidatePath("/dashboard", "layout");
   if (formObject(fd).onboarding === "1") redirect("/dashboard?welcome=1");
-  return done(file ? "Profile and CV saved." : "Profile saved.");
+  return done(file ? "Profile and CV saved." : "Profile saved.", { href: "/jobs", label: "Find jobs" });
 }
 
 export async function saveAlerts(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -86,7 +86,7 @@ export async function saveAlerts(_: ActionState, fd: FormData): Promise<ActionSt
   });
   if (error) return fail("Could not save your alerts.");
   revalidatePath("/dashboard/alerts");
-  return done(parsed.data.alerts_opt_in ? "Alerts saved. We'll email you new matching jobs." : "Email alerts turned off.");
+  return done(parsed.data.alerts_opt_in ? "Alerts saved. We'll email you new matching jobs." : "Email alerts turned off.", { href: "/jobs", label: "Browse jobs now" });
 }
 
 export async function applyToJob(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -187,7 +187,7 @@ const REASONS: Record<string, string> = {
 
 export async function reportJob(_: ActionState, fd: FormData): Promise<ActionState> {
   const profile = await getProfile();
-  if (!profile) return fail("Please log in to report a job.");
+  if (!profile) return needLogin();
   const parsed = reportSchema.safeParse(formObject(fd));
   if (!parsed.success) return fail("Choose a reason.", fieldErrors(parsed.error));
   const { job_id, reason, details } = parsed.data;
@@ -208,12 +208,12 @@ export async function reportJob(_: ActionState, fd: FormData): Promise<ActionSta
       cta: { label: "Review reports", url: url("/admin/reports") },
     });
   }
-  return done("Thank you. We'll review this job. If someone asked you for money, don't pay.");
+  return done("Thank you. We'll review this job. If someone asked you for money, don't pay.", { href: "/jobs", label: "Back to jobs" });
 }
 
 export async function deleteAccount(_: ActionState, fd: FormData): Promise<ActionState> {
   const profile = await getProfile();
-  if (!profile) return fail("Please log in first.");
+  if (!profile) return needLogin();
   if (profile.role === "admin") return fail("Admin accounts can't be deleted here.");
   if (String(fd.get("confirm") ?? "").trim().toUpperCase() !== "DELETE")
     return fail("Type DELETE to confirm.", { confirm: "Type DELETE to confirm" });

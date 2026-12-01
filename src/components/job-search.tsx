@@ -164,14 +164,21 @@ export async function JobSearch({
               {jobs.map((job) => <JobCard key={job.id} job={job} />)}
             </div>
           ) : (
-            <div className="card p-8 text-center">
-              <p className="font-semibold">Nothing here yet.</p>
-              <p className="mt-1 text-sm text-muted">Try another LGA or a broader search, or turn on job alerts.</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Link href="/jobs" className="btn btn-outline">See all jobs</Link>
-                <Link href="/dashboard/alerts" className="btn btn-outline">Set up alerts</Link>
-              </div>
-            </div>
+            <NoResults
+              removals={[
+                f.q && { label: `“${f.q}”`, href: href({ q: undefined }) },
+                !fixed.lga && f.lga && { label: lgaName ?? f.lga, href: href({ lga: undefined }) },
+                !fixed.category && f.category && { label: catName ?? f.category, href: href({ category: undefined }) },
+                f.type && { label: JOB_TYPE_LABELS[f.type], href: href({ type: undefined }) },
+                f.mode && { label: WORK_MODE_LABELS[f.mode], href: href({ mode: undefined }) },
+                f.posted && { label: `Last ${f.posted === 1 ? "24 hours" : `${f.posted} days`}`, href: href({ posted: undefined }) },
+                f.salaryOnly && { label: "Shows salary", href: href({ salary: undefined }) },
+                !fixed.government && f.government && { label: "Government only", href: href({ gov: undefined }) },
+              ].filter((x): x is { label: string; href: string } => Boolean(x))}
+              searchedText={Boolean(f.q)}
+              placeName={lgaName}
+              fallback={total === 0 ? await searchJobs({ pageSize: 4 }) : null}
+            />
           )}
 
           {pages > 1 && (
@@ -195,5 +202,50 @@ export function JobsSkeleton() {
         {Array.from({ length: 5 }, (_, i) => <div key={i} className="card h-28 skeleton" />)}
       </div>
     </>
+  );
+}
+
+/** Zero results: never a dead end. Offers to drop each filter, other places, the newest jobs and alerts. */
+function NoResults({
+  removals,
+  searchedText,
+  placeName,
+  fallback,
+}: {
+  removals: { label: string; href: string }[];
+  searchedText: boolean;
+  placeName?: string;
+  fallback: { jobs: import("@/lib/types").JobListItem[]; total: number } | null;
+}) {
+  return (
+    <div className="space-y-6">
+      <div className="card p-6 sm:p-8">
+        <p className="text-lg font-bold">No jobs match {removals.length ? "all of these filters" : placeName ? `in ${placeName} yet` : "yet"}</p>
+        {removals.length > 0 && (
+          <>
+            <p className="mt-1 text-sm text-muted">Remove a filter to see more:</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {removals.map((r) => (
+                <Link key={r.label} href={r.href} className="chip min-h-9 border border-line bg-white text-ink hover:border-blue">
+                  {r.label} <span aria-hidden="true">✕</span>
+                  <span className="sr-only">remove this filter</span>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">
+          {searchedText && <li>Check the spelling, or try a broader word such as “teacher”, “driver” or “nurse”.</li>}
+          {placeName && <li>Jobs in nearby LGAs may still be close to you. <Link href="/jobs/lga" className="text-blue underline">Browse all 25 LGAs</Link>.</li>}
+          <li>New jobs are added every day. <Link href="/dashboard/alerts" className="text-blue underline">Get them by email</Link> and you won&apos;t miss the next one.</li>
+        </ul>
+      </div>
+      {fallback && fallback.jobs.length > 0 && (
+        <section>
+          <h2 className="mb-3 font-bold">Newest jobs in Niger State</h2>
+          <div className="grid gap-3">{fallback.jobs.map((j) => <JobCard key={j.id} job={j} />)}</div>
+        </section>
+      )}
+    </div>
   );
 }

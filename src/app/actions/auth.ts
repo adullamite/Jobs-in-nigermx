@@ -21,9 +21,11 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
       emailRedirectTo: `${SITE_URL}/auth/confirm?next=/onboarding`,
     },
   });
-  if (error) return fail(error.message.includes("registered") ? "That email already has an account. Log in instead." : error.message);
+  // Same reply whether or not the email is already registered, so the form can't be used to find accounts.
+  if (error && !/registered|already/i.test(error.message)) return fail("We couldn't create your account. Please try again.");
+  if (error) return done(`Check ${email} for a link to finish signing up. If you already have an account, log in instead.`);
   // With email confirmation on, there is no session yet.
-  if (!data.session) return done(`Check ${email} for a confirmation link to finish signing up.`);
+  if (!data.session) return done(`Check ${email} for a link to finish signing up. If you already have an account, log in instead.`);
   redirect("/onboarding");
 }
 

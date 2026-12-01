@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { TabNav } from "@/components/tab-nav";
-import { requireSeeker } from "@/lib/auth";
+import { getProfile } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 const TABS = [
   { href: "/dashboard", label: "Applications", exact: true },
@@ -28,6 +29,8 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
 }
 
 async function Guard({ children }: { children: React.ReactNode }) {
-  await requireSeeker();
+  const profile = await getProfile();
+  if (!profile) redirect("/login?next=/dashboard");
+  if (profile.role !== "seeker") redirect("/no-access?need=seeker");
   return <>{children}</>;
 }

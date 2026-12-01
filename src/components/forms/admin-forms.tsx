@@ -98,7 +98,7 @@ export function GrantCreditsForm({ companies }: { companies: { id: string; name:
 
 export function TipForm({ tip }: { tip: Tables<"tips"> | null }) {
   return (
-    <ActionForm action={saveTip} className="space-y-4">
+    <ActionForm action={saveTip} className="space-y-4" draftKey={`tip:${tip?.id ?? "new"}`}>
       {(state) => (
         <>
           {tip && <input type="hidden" name="id" value={tip.id} />}
